@@ -66,7 +66,7 @@ The colour belongs to the element, not to the view: an element looks the same in
 
 - **System or container?** If another team owns it, or users see it as a product of its own, it is a software system. If it is deployed as part of what you design, it is a container.
 - **Data stores are containers** of the system that owns them, not systems. Tag them `Database` and give the tag a `cylinder` shape.
-- **Queues and topics** are containers too (`pipe` shape). Draw publish and consume relationships through them.
+- **Queues and topics** are containers too (`pipe` shape), not the broker that hosts them: one container per significant queue or topic, in the system that owns its message format. Draw publish and consume relationships through them.
 - **Relationship direction** follows the initiator: the caller points to the callee; a consumer points to the topic it reads from.
 - **Declare relationships at the most detailed level** you model. Links between parents are [derived automatically](/views/#implied-relationships).
 - **Keep views small.** Past ~20 elements, split the view or exclude elements; `inspect` warns about it.
@@ -75,6 +75,7 @@ The colour belongs to the element, not to the view: an element looks the same in
 
 - Mixing levels in one view (a component next to systems).
 - A database or Kafka modelled as a software system.
+- One container for the whole broker that every service talks to: it hides who exchanges what.
 - Forgetting external systems: identity provider, payment, email, monitoring.
 - Vague relationships ("Uses", "Calls") or no description at all.
 - Going down to components before the containers are agreed.

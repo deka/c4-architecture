@@ -1,6 +1,6 @@
 ---
 name: c4-design
-description: Design a software architecture upfront, before any code exists, as a C4 model (people, software systems, containers, relationships) and render it as SVG diagrams in a self-contained HTML page. Use when the user wants to design, sketch, define or discuss the architecture of a new system or project, draw a C4 / system context / container diagram, or compare architecture options.
+description: Design a software architecture upfront as a C4 model rendered to HTML diagrams. Use to design or discuss a new system, draw context or container diagrams, or compare architecture options.
 argument-hint: "[what to design]"
 ---
 
@@ -10,11 +10,7 @@ You run an architecture workshop with the user. The output is a C4 model in JSON
 
 ## Runtime
 
-Every command goes through:
-
-```sh
-node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" <command> <model.json> [options]
-```
+Read `references/schema-guide.md` first: it gives where the model lives, how to call the runtime and the prerequisites.
 
 | Command | Use |
 |---|---|
@@ -24,11 +20,9 @@ node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" <command> <model.json> [options]
 
 Exit codes: 0 success, 1 invalid model, 2 usage error. `--help` prints the usage.
 
-Before the first command, run `node --version`. Node 24 or later is required: if it is missing or older, tell the user and stop. If the command fails with a missing module (`ajv`, `elkjs`), the plugin dependencies were not installed: tell the user to run `npm ci --omit=dev` in `${CLAUDE_PLUGIN_ROOT}`.
-
 ## Files
 
-- Ask where the model lives if the project has no convention yet. Default: `docs/architecture/workspace.json`, rendered to `docs/architecture/workspace.html` next to it.
+- **New model:** when no model exists (see `references/schema-guide.md`) and the project has no other convention, ask where it should live. Default: `design/architecture/workspace.json`, rendered to `design/architecture/workspace.html` next to it.
 - Do not set `$schema` in the user's files: the plugin path changes on every update.
 - When the model grows past one software system, split it with `include` (one file per system, relationships between systems in the root file).
 
@@ -56,4 +50,4 @@ When the user hesitates between designs, put what the options share in `base.jso
 
 Read `references/modelling-guide.md` before writing the first model: C4 levels, what is a container, naming, anti-patterns.
 
-Read `references/schema-guide.md` for the JSON format: fields, views, includes, styles, and the validation rules the schema cannot express.
+`references/schema-guide.md` also gives the JSON format: fields, views, includes, styles, and the validation rules the schema cannot express.
