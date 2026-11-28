@@ -16,7 +16,7 @@ A view shows one level, plus the neighbours that are directly connected to it.
 - **System or container?** If another team owns it, or users see it as a product of its own, it is a software system. If it is deployed as part of what you are designing, it is a container.
 - **External systems** (`external: true`) are owned by someone else: payment providers, email services, a partner's API, another department's ERP. They are drawn in grey.
 - **Data stores are containers** of the system that owns them, not systems. Tag them (e.g. `"tags": ["Database"]`) and style the tag with `"shape": "cylinder"`.
-- **Queues and topics**: one container per broker or per significant topic, tagged and styled with `"shape": "pipe"`. Draw the publish and consume relationships through it.
+- **Queues and topics**: the broker (Kafka, RabbitMQ, SQS) is infrastructure, not a container. Model each significant queue or topic as a container, tagged and styled with `"shape": "pipe"`, in the software system that owns its message format. Draw the publish and consume relationships through it. A topic shared by several systems: ask who owns its format.
 - **Front ends**: a web front end is a container (`"shape": "webBrowser"`), as is a mobile app (`"shape": "mobileDevicePortrait"`).
 
 ## Writing elements
@@ -37,6 +37,7 @@ A view shows one level, plus the neighbours that are directly connected to it.
 
 - Mixing levels in one view (a component next to systems).
 - A "Database" or "Kafka" modelled as a software system.
+- One container for the whole broker that every service talks to: it hides who exchanges what. Model the queues and topics instead.
 - Missing external systems: identity provider, payment, email/SMS, monitoring the business depends on.
 - A shared database written by several containers without the user saying it is intended.
 - One container per entity ("User service", "Product service"…) for a small team: ask what each split buys.

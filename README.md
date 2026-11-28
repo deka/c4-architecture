@@ -24,7 +24,7 @@
 - **Claude Code plugin.** Design the architecture in a conversation, record its decisions, diff it against the code.
 - **Strict JSON Schema.** Closed objects and enums: an agent writes a valid model without guessing. Errors point to a JSON Pointer.
 - **One model, every view.** Elements and relationships are declared once; context, container, component and dynamic views are derived and never contradict each other.
-- **ADRs linked to the model.** One Markdown file per decision, its front matter lists the element ids it concerns. Never edited, only superseded. `c4-drift` flags those the model contradicts.
+- **ADRs linked to the model.** One Markdown file per decision, its front matter lists the element ids it concerns. Never edited, only superseded or deprecated. `c4-drift` flags those the model contradicts.
 - **One HTML file.** Inline SVG, embedded font, no JavaScript, CSP `default-src 'none'`. Open it anywhere, commit it next to the code.
 - **Readable without pixels.** `inspect` lists what each view shows, so an agent checks its diagrams without seeing them.
 - **Small.** TypeScript run directly by Node 24, no build step. Three dependencies: `ajv`, `ajv-formats`, `elkjs`.
@@ -39,7 +39,7 @@
 Then ask *"Let's design the architecture of an online shop."* Claude asks one question at a time, challenges your choices and writes:
 
 ```text
-docs/architecture/
+design/architecture/
 ├── workspace.json                      # the model
 ├── workspace.html                      # the diagrams
 └── decisions/
@@ -50,13 +50,13 @@ docs/architecture/
 |---|---|
 | `/c4-architecture:c4-design` | Designs the model level by level, before any code exists. |
 | `/c4-architecture:c4-drift` | Diffs the model against the code: missing links, different links, links not built yet, outdated ADRs. |
-| `/c4-architecture:c4-adr` | Records an architecture decision linked to model elements, or supersedes one. |
+| `/c4-architecture:c4-adr` | Records an architecture decision linked to model elements, or supersedes or deprecates one. |
 
 An ADR:
 
 ```markdown
 ---
-status: accepted          # proposed | accepted | rejected | superseded
+status: accepted          # proposed | accepted | rejected | superseded | deprecated
 date: 2026-11-25
 elements: [orderApi, orderDb]
 supersedes: "0003"

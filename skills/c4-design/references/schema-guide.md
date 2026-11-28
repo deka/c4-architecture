@@ -1,5 +1,10 @@
 # Workspace JSON format
 
+## Model file and runtime
+
+- **Model:** look for `design/architecture/workspace.json`, then `docs/architecture/workspace.json`, and use the first one that exists. If both exist, use `design/architecture/` and tell the user. If neither exists, ask the user where the model is (`c4-design` creates a new one, see its Files section).
+- **Runtime:** `node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" <command> <model.json> [options]`. Before the first command, run `node --version`: Node 24 or later is required, otherwise tell the user and stop. If a command fails with a missing module (`ajv`, `elkjs`), tell the user to run `npm ci --omit=dev` in `${CLAUDE_PLUGIN_ROOT}`.
+
 The full JSON Schema is `${CLAUDE_PLUGIN_ROOT}/schema/c4.schema.json`. Read it only when this guide is not enough. Every object is closed: unknown fields are errors.
 
 ## Skeleton

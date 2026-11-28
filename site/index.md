@@ -24,7 +24,7 @@ title: Overview
 
 <div class="cards">
 <div class="card"><h3>Designed with Claude</h3><p>A Claude Code plugin: design the model in a conversation, record its decisions, diff it against the code. See <a href="/claude-code/">Claude Code plugin</a>.</p></div>
-<div class="card"><h3>ADRs linked to the model</h3><p>One Markdown file per decision, listing the element ids it concerns. Never edited, only superseded. <code>c4-drift</code> flags those the model contradicts.</p></div>
+<div class="card"><h3>ADRs linked to the model</h3><p>One Markdown file per decision, listing the element ids it concerns. Never edited, only superseded or deprecated. <code>c4-drift</code> flags those the model contradicts.</p></div>
 <div class="card"><h3>Strict schema</h3><p>Closed objects and enums: an agent writes a valid model without guessing. Errors point to a JSON Pointer.</p></div>
 <div class="card"><h3>One model, every view</h3><p>Declare elements and relationships once. Context, container, component and dynamic views are derived and never contradict each other.</p></div>
 <div class="card"><h3>One HTML file</h3><p>Inline SVG, embedded font, no JavaScript, CSP <code>default-src 'none'</code>. Open it anywhere, commit it next to the code.</p></div>

@@ -1,7 +1,7 @@
 ---
 name: c4-adr
-description: Record architecture decisions (ADRs) linked to the elements of a C4 model (JSON workspace), and supersede them when a decision changes. Use when the user wants to write, record or document an architecture decision, explain why the architecture is the way it is, record the outcome of a choice between design options, or replace a decision that no longer holds.
-argument-hint: "[decision to record | ADR number to supersede]"
+description: Record architecture decisions (ADRs) linked to C4 model elements, and supersede or deprecate them. Use to document why the architecture is as it is, or to replace a decision that no longer holds.
+argument-hint: "[decision to record | ADR number to supersede or deprecate]"
 ---
 
 # Recording architecture decisions for a C4 model
@@ -12,22 +12,17 @@ The user owns the decisions. You ask, write down and keep the files consistent. 
 
 ## Runtime
 
-```sh
-node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" <command> <model.json> [options]
-```
+Where the model lives, how to call the runtime and its prerequisites: section "Model file and runtime" at the top of `${CLAUDE_PLUGIN_ROOT}/skills/c4-design/references/schema-guide.md` (read only that section). The rest of the file describes the JSON format.
 
 - `validate <model.json> --json`: run it first. If the model is invalid, report the errors and stop: element ids cannot be checked against an invalid model.
 - `inspect <model.json> --json`: use it only to resolve a view key into element ids. It lists the elements of each view, not every element of the model.
 
-To know the element ids, read the root model file and every file it includes. The JSON format is described in `${CLAUDE_PLUGIN_ROOT}/skills/c4-design/references/schema-guide.md`.
-
-Before the first command, run `node --version`. Node 24 or later is required: if it is missing or older, tell the user and stop. If the command fails with a missing module (`ajv`, `elkjs`), tell the user to run `npm ci --omit=dev` in `${CLAUDE_PLUGIN_ROOT}`.
+To know the element ids, read the root model file and every file it includes.
 
 ## Files
 
-- **Model:** default `docs/architecture/workspace.json`. If it does not exist, ask the user where the model is.
-- **Decisions folder:** `decisions/` next to the root model file (`docs/architecture/decisions/` by default). If it does not exist, say you will create it before writing the first ADR.
-- **File name:** `NNNN-slug.md`. `NNNN` is the next free number, four digits, starting at `0001`. A number is never reused, even when its ADR is rejected or superseded. The slug is the title in kebab case, ASCII only.
+- **Decisions folder:** `decisions/` next to the root model file (`design/architecture/decisions/` for the default model). If it does not exist, say you will create it before writing the first ADR.
+- **File name:** `NNNN-slug.md`. `NNNN` is the next free number, four digits, starting at `0001`. A number is never reused, even when its ADR is rejected, superseded or deprecated. The slug is the title in kebab case, ASCII only.
 
 ## Format
 
@@ -47,8 +42,8 @@ superseded-by: null
 ## Consequences
 ```
 
-- `status`: `proposed` (under discussion), `accepted`, `rejected` or `superseded`.
-- `date`: the date of the last status change, `YYYY-MM-DD`.
+- `status`: `proposed` (under discussion), `accepted`, `rejected`, `superseded` (replaced by another ADR) or `deprecated` (no longer applies, nothing replaces it).
+- `date`: `YYYY-MM-DD`, the date of the decision: when the ADR is accepted or rejected, or written while `proposed`. Superseding or deprecating the ADR never changes it.
 - `elements`: the ids of the model elements the decision concerns (people, software systems, containers, components). Use the most precise level: the container that uses PostgreSQL, not its software system. A decision about the whole system lists the system. Never leave the list empty: a decision that concerns no element does not belong to this model.
 - `supersedes`, `superseded-by`: the number of another ADR, quoted (`"0003"`, so that YAML keeps the leading zeros), or `null`.
 - `models` (optional): the model files of the folder the ADR applies to, relative to the folder of the model (`[option-a.json]`). Without it, the ADR applies to every model of the folder. Set it when the ADR names elements that exist in only one option.
@@ -70,7 +65,14 @@ A decision changes: an accepted ADR is never edited, it is replaced.
 
 1. Find the ADR to replace (the argument gives its number, otherwise ask). Only an `accepted` ADR can be superseded.
 2. Write the new ADR as above, with `supersedes: "<old number>"`. Its context says what changed since the old decision.
-3. In the old ADR, change only the front matter: `status: superseded`, `superseded-by: "<new number>"`, `date` set to today. Leave its text as it is.
+3. In the old ADR, change only `status: superseded` and `superseded-by: "<new number>"`. Leave its date and text as they are.
 4. Compare the new decision with the model, as in step 5 above.
 
 A `proposed` ADR can still be edited in place. An ADR that was never accepted becomes `rejected`, not `superseded`.
+
+## Deprecating an ADR
+
+An accepted decision no longer applies and no new decision replaces it: the elements it concerns were removed, the constraint behind it is gone. If a new decision replaces it, supersede it instead.
+
+1. Find the ADR (the argument gives its number, otherwise ask). Only an `accepted` ADR can be deprecated. Have the user confirm.
+2. Change only `status: deprecated`. Leave its date and text as they are.

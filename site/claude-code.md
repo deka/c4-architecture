@@ -38,7 +38,7 @@ After every change, Claude runs `validate`, then `inspect`, addresses or explici
 
 ## Files
 
-By default, the model is written to `docs/architecture/workspace.json` in your project, and the page to `docs/architecture/workspace.html` next to it. Open the HTML file in a browser.
+By default, the model is written to `design/architecture/workspace.json` in your project, and the page to `design/architecture/workspace.html` next to it. Open the HTML file in a browser. To find an existing model, Claude looks in `design/architecture/` first, then in `docs/architecture/`.
 
 ### Comparing options
 
@@ -46,13 +46,13 @@ When you hesitate between designs, Claude puts what they share (people, external
 
 ## Recording decisions
 
-When a structuring decision is taken during the workshop (a choice between options, a technology, a monolith or services), Claude offers to record it as an architecture decision record (ADR). You can also ask *"Record the decision to use PostgreSQL for orders"*, or run `/c4-architecture:c4-adr [decision | ADR number to supersede]`.
+When a structuring decision is taken during the workshop (a choice between options, a technology, a monolith or services), Claude offers to record it as an architecture decision record (ADR). You can also ask *"Record the decision to use PostgreSQL for orders"*, or run `/c4-architecture:c4-adr [decision | ADR number to supersede or deprecate]`.
 
-Each ADR is a Markdown file in the `decisions/` folder next to the model (`docs/architecture/decisions/0004-use-postgresql-for-orders.md`). A YAML front matter links it to the model:
+Each ADR is a Markdown file in the `decisions/` folder next to the model (`design/architecture/decisions/0004-use-postgresql-for-orders.md`). A YAML front matter links it to the model:
 
 ```markdown
 ---
-status: accepted        # proposed | accepted | rejected | superseded
+status: accepted        # proposed | accepted | rejected | superseded | deprecated
 date: 2026-11-25
 elements: [orderApi, orderDb]
 supersedes: "0003"
@@ -66,15 +66,15 @@ superseded-by: null
 ## Consequences
 ```
 
-`elements` lists the ids of the model elements the decision concerns. An optional `models` list (`[option-a.json]`) restricts the ADR to some models of the folder. An accepted ADR is never edited: when the decision changes, Claude writes a new ADR that supersedes it, and only updates the status of the old one. The runtime does not read ADRs; `c4-drift` checks them.
+`elements` lists the ids of the model elements the decision concerns. An optional `models` list (`[option-a.json]`) restricts the ADR to some models of the folder. `date` is the date of the decision and never changes afterwards. An accepted ADR is never edited: when the decision changes, Claude writes a new ADR that supersedes it, and only updates the status of the old one. When a decision no longer applies and nothing replaces it, its status becomes `deprecated`. The runtime does not read ADRs; `c4-drift` checks them.
 
 ## Checking the code against the model
 
 Ask Claude *"Does the code still match the architecture?"*, or run `/c4-architecture:c4-drift [scope]`. The scope is optional: an element id, a view key or plain words ("the payment part"). By default, the whole model is checked.
 
-The model is the reference. Claude compares the relationships at the most detailed level the model describes: for a container without components, only the links that leave or enter it count. It writes two files next to the model, named after it (`workspace.drift.md` and `workspace.drift.json` for `workspace.json`), so each model of a folder keeps its own drift:
+The model is the reference. Claude compares the relationships at the most detailed level the model describes: for a container without components, only the links that leave or enter it count. It writes two files next to the model, named after it (`workspace.drift.md` and `workspace.drift.json` for `workspace.json`), so each model of a folder keeps its own drift. Both files carry the date of the run and are meant to be committed with the model:
 
-- `workspace.drift.md`, a short report with one line per drift, in up to four sections: **Unmodelled** (the code has a link the model lacks), **Differs** (other technology, direction or target), **To do** (planned in the model, not found in the code), **Decisions** (an accepted ADR names an unknown element or contradicts the model, or an ADR has a broken supersede link). For decisions, neither the ADR nor the model is the reference: the report shows the mismatch without saying which one is wrong.
+- `workspace.drift.md`, a short report with one line per drift, in up to four sections: **Unmodelled** (the code has a link or a deployable unit the model lacks), **Differs** (a link with another technology, direction or target, or an element built with another technology), **To do** (planned in the model, not found in the code), **Decisions** (an accepted ADR names an unknown element or contradicts the model, or an ADR has a broken supersede link). For decisions, neither the ADR nor the model is the reference: the report shows the mismatch without saying which one is wrong.
 - `workspace.drift.json`, the complete result with code and model locations, for agents that will fix the code or the model.
 
 ## Try it from a clone

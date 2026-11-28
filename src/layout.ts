@@ -82,12 +82,18 @@ export async function layoutView(view: View, sizes: LayoutSizes): Promise<Diagra
   const inBoundary = new Set(view.boundaries.flatMap((b) => b.contains));
   const inGroup = new Set(view.groups.flatMap((g) => g.contains));
 
-  const node = (id: string): ElkNode => ({ id, ...sizes.element(id) });
+  const elementById = new Map(view.elements.map((e) => [e.id, e]));
+  /** People, and groups made only of people, go to the top. */
+  const onTop = (ids: readonly string[]): boolean => ids.every((id) => elementById.get(id)?.kind === "person");
+  const node = (id: string): ElkNode => ({ id, ...sizes.element(id), layoutOptions: topOptions(onTop([id]), layout.direction) });
   const groupNode = (index: number): ElkNode => {
     const group = view.groups[index]!;
     return {
       id: groupId(index),
-      layoutOptions: frameOptions(sizes.groupHeader(group.name), groupPadding, layout.direction),
+      layoutOptions: {
+        ...frameOptions(sizes.groupHeader(group.name), groupPadding, layout.direction),
+        ...topOptions(onTop(group.contains), layout.direction),
+      },
       children: group.contains.map(node),
     };
   };
@@ -182,6 +188,16 @@ export async function layoutView(view: View, sizes: LayoutSizes): Promise<Diagra
     groups: view.groups.map((g, i) => ({ name: g.name, boundary: g.boundary, contains: g.contains, ...rectOf(groupId(i)) })),
     relationships,
   };
+}
+
+/**
+ * Puts a node in the first layer: at the top in TB, mirrored in BT (last layer). ELK reverses the edges that point
+ * to it, so a person who only receives (an email, an SMS) is no longer drawn at the bottom. LR and RL are left as
+ * computed: there, "top" is not a layer.
+ */
+function topOptions(onTop: boolean, direction: Layout["direction"]): LayoutOptions {
+  if (!onTop || (direction !== "TB" && direction !== "BT")) return {};
+  return { "elk.layered.layering.layerConstraint": direction === "TB" ? "FIRST" : "LAST" };
 }
 
 /** Padding of a boundary or group, with room for its title above the content and a frame at least as wide. */
