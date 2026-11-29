@@ -1,12 +1,6 @@
 <div align="center">
 
-# C4 Architecture
-
-### C4 diagrams and ADRs as code
-
-*Agents read everything. Humans read what matters.*
-
-<img src="assets/social-preview.png" alt="C4 Architecture: context, container and component views of the same model" width="840">
+<img src="assets/social-preview.png" alt="C4 Architecture: C4 diagrams and ADRs as code. Agents read everything. Humans read what matters." width="840">
 
 [Docs](https://deka.github.io/c4-architecture/) | [Tutorial](https://deka.github.io/c4-architecture/tutorial/) | [Schema](https://deka.github.io/c4-architecture/schema/) | [Examples](examples/)
 
@@ -15,7 +9,7 @@
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://docs.claude.com/en/docs/claude-code/plugins)
 [![C4 model](https://img.shields.io/badge/model-C4-08427B.svg)](https://c4model.com/)
 
-<img src="docs/images/containers.png" alt="Container view of examples/online-banking.json" width="720">
+<img src="assets/example.png" alt="Generated HTML page for examples/marketplace.json: navigation by system and view, here the component view of the Storefront API" width="840">
 
 </div>
 
