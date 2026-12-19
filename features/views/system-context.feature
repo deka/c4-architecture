@@ -34,6 +34,7 @@ Fonctionnalité: Vue de contexte système (niveau 1)
       | banking  | email     | Sends notifications |
       | email    | customer  | Sends an email      |
 
-  Scénario: Les relations entre voisins sont montrées
+  Scénario: Une relation entre voisins est montrée, sauf entre deux systèmes externes
     Quand je calcule la vue "context"
     Alors la vue contient la relation de "email" vers "customer"
+    # Le cas de deux systèmes externes est décrit dans external-relationships.feature.

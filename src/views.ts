@@ -1,6 +1,7 @@
 // Computes the logical content of a view: which elements, relationships and boundaries it shows.
 import { allowedKinds } from "./build.ts";
 import {
+  ancestors,
   stepRelationship,
   type Element,
   type ElementKind,
@@ -63,7 +64,9 @@ export function computeViewFromDefinition(model: Model, definition: ViewDefiniti
   const isDisplayable = (e: Element): boolean => allowed.includes(e.kind) && e.id !== boundaryId;
 
   const selected = new Set<string>();
+  const includedRelationships = new Set<string>();
   for (const selector of definition.include) {
+    if (typeof selector !== "string" && "relationship" in selector) includedRelationships.add(selector.relationship);
     for (const id of resolveInclude(model, definition, selector)) {
       const element = model.elements.get(id);
       if (element && isDisplayable(element)) selected.add(id);
@@ -88,8 +91,13 @@ export function computeViewFromDefinition(model: Model, definition: ViewDefiniti
     .filter((e) => selected.has(e.id))
     .map((e) => ({ id: e.id, kind: e.kind, role: roleOf(definition, e) }));
 
+  const besideFocus = besideFocusFilter(model, definition);
   const relationships = model.relationships.filter(
-    (r) => selected.has(r.from) && selected.has(r.to) && !excludedRelationships.has(r),
+    (r) =>
+      selected.has(r.from) &&
+      selected.has(r.to) &&
+      !excludedRelationships.has(r) &&
+      (!besideFocus(r) || (r.id !== undefined && includedRelationships.has(r.id))),
   );
 
   const boundaries: Boundary[] =
@@ -103,6 +111,23 @@ export function computeViewFromDefinition(model: Model, definition: ViewDefiniti
         ];
 
   return { definition, elements, relationships, boundaries, groups: groupsOf(model, elements, boundaries) };
+}
+
+/**
+ * A view with a system in focus (context, container, component) hides the relationships between two
+ * external software systems: they say nothing about that system. The focus is the scope and its
+ * ancestors, so an external system in focus keeps its own relationships. A landscape view has no
+ * focus and hides nothing.
+ */
+function besideFocusFilter(model: Model, definition: ViewDefinition): (r: Relationship) => boolean {
+  const { type, scope } = definition;
+  if (type === "systemLandscape" || scope === undefined) return () => false;
+  const focus = new Set([scope, ...ancestors(model.elements, scope)]);
+  const isExternalSystem = (id: string): boolean => {
+    const element = model.elements.get(id);
+    return element?.kind === "softwareSystem" && element.external;
+  };
+  return (r) => isExternalSystem(r.from) && isExternalSystem(r.to) && !focus.has(r.from) && !focus.has(r.to);
 }
 
 /**
@@ -177,7 +202,7 @@ const neighbourKinds: Record<ViewType, readonly ElementKind[]> = {
 };
 
 /**
- * Selection for `"*"`, as in Structurizr:
+ * Element selection for `"*"`, as in Structurizr:
  * - landscape: every person and software system;
  * - context: the system and whatever is directly connected to it;
  * - container / component: the children of the scope and whatever is directly connected to them.
