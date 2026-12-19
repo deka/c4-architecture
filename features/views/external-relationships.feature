@@ -65,7 +65,11 @@ Fonctionnalité: Relations entre deux systèmes externes
 
   Scénario: Un système externe au centre de la vue garde ses propres liens
     Quand je calcule la vue "mainframe-context"
-    Alors la vue contient la relation de "mainframe" vers "email"
+    Alors la vue contient exactement les relations :
+      | de        | vers      |
+      | banking   | mainframe |
+      | banking   | email     |
+      | mainframe | email     |
 
   Scénario: Inclure la relation par son identifiant la montre quand même
     Étant donné la vue suivante remplace les vues existantes :
