@@ -27,9 +27,21 @@ A view only ever shows the element kinds of its level: a context view never show
 | `"*"` | the default selection of the view type (table above) | — |
 | `"api"` | the element with this id | removes the element and its relationships |
 | `{ "tag": "Database" }` | every element with the tag | removes elements *and* relationships with the tag |
-| `{ "relationship": "webToApi" }` | both ends of the relationship | removes the relationship only |
+| `{ "relationship": "webToApi" }` | both ends of the relationship, and the relationship itself when the view would hide it (see below) | removes the relationship only |
 
 `include` defaults to `["*"]`. Relationships are never listed: a view shows every relationship whose two ends are both shown, minus the excluded ones. To target a relationship, give it an `id`.
+
+One exception keeps a view about its system: a `systemContext`, `container` or `component` view hides a relationship between two external software systems (`"external": true`), because it says nothing about the system in focus. Below, the context view of `banking` shows both external systems but not the link between them:
+
+```json
+{ "from": "banking", "to": "mainframe", "description": "Syncs transfers" }
+{ "from": "banking", "to": "email", "description": "Sends notifications" }
+{ "from": "mainframe", "to": "email", "description": "Sends statements" }
+```
+
+- An external system that is itself the scope of the view keeps its own relationships.
+- To show such a relationship in one view, give it an `id` and include it: `"include": ["*", { "relationship": "statements" }]`.
+- A `systemLandscape` view has no system in focus and shows these relationships; a dynamic view shows exactly its steps.
 
 ```json
 { "type": "systemContext", "key": "context", "scope": "banking", "include": ["*", "advisor"] }
@@ -77,7 +89,7 @@ A dynamic view tells one scenario as numbered steps. It has no `include` or `exc
 ```
 
 - Steps are numbered from 1, in array order. The same pair may appear several times.
-- **Each step is an instance of a relationship of the model**, declared or implied, from `from` to `to`, in that direction. A dynamic view cannot show a link absent from the static views. A reply ("returns the result") is not a step of its own.
+- **Each step is an instance of a relationship of the model**, declared or implied, from `from` to `to`, in that direction. A dynamic view cannot show a link absent from the model. A reply ("returns the result") is not a step of its own.
 - The step `description` replaces the relationship's on the drawing; without one, the relationship's is used. The technology always comes from the relationship.
 - When several relationships link the same pair, the step uses the one with the same description, otherwise the first declared.
 

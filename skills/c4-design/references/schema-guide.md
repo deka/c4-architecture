@@ -74,6 +74,7 @@ The full JSON Schema is `${CLAUDE_PLUGIN_ROOT}/schema/c4.schema.json`. Read it o
 
 - `key` (required, unique), `title`, `description`.
 - `include` / `exclude`: lists of selectors: `"*"`, an element id, `{ "tag": "…" }`, `{ "relationship": "<relationship id>" }`.
+- A context, container or component view hides a relationship between two external software systems; to show one, give it an `id` and include it with `{ "relationship": "<id>" }`.
 - `layout`: `direction` (`TB` default, `BT`, `LR`, `RL`), `rankSeparation`, `nodeSeparation` (integers, pixels).
 
 ### Dynamic views

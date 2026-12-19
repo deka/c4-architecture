@@ -34,6 +34,7 @@ Models here are mostly written by agents. JSON lets them produce a valid documen
 
 ## Deliberate differences
 
+- **Relationships between two external software systems are hidden** in `systemContext`, `container` and `component` views, unless included by id. Structurizr draws every relationship between the elements of a view.
 - **Dynamic steps without description** reuse the relationship's description (Structurizr draws an empty label).
 - **No `technology` in a dynamic step**: in Structurizr it only selects the relationship; here the description does.
 - **Nine shapes only**: `box`, `roundedBox`, `person`, `cylinder`, `pipe`, `component`, `webBrowser`, `mobileDevicePortrait`, `folder`.

@@ -395,7 +395,7 @@
           "properties": {
             "relationship": {
               "$ref": "#/$defs/id",
-              "description": "A relationship by id. In `include`, adds both of its ends; in `exclude`, removes the relationship."
+              "description": "A relationship by id. In `include`, adds both of its ends, and shows the relationship even when it links two external software systems; in `exclude`, removes the relationship."
             }
           }
         }
